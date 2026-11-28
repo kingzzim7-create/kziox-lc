@@ -411,7 +411,11 @@ function Save-Config { $cfg | ConvertTo-Json | Set-Content $configFile -Encoding
 '@
 $window = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $xaml))
 $icon = Join-Path $here 'kziox.ico'
-if (Test-Path $icon) { $window.Icon = [System.Windows.Media.Imaging.BitmapFrame]::Create([Uri]$icon) }
+# Read into memory so the file is not held open (updates replace it).
+if (Test-Path $icon) {
+    $ms = New-Object System.IO.MemoryStream (, [System.IO.File]::ReadAllBytes($icon))
+    $window.Icon = [System.Windows.Media.Imaging.BitmapFrame]::Create($ms, 'None', 'OnLoad')
+}
 $ui = @{}
 $xaml.SelectNodes('//*[@*[local-name()="Name"]]') | ForEach-Object {
     $n = $_.GetAttribute('Name', 'http://schemas.microsoft.com/winfx/2006/xaml')
@@ -697,8 +701,11 @@ $ui.UpdateBtn.Add_Click({
         $top = Get-ChildItem $out -Directory | Select-Object -First 1
         # The launcher's own files (your settings in KZIOX-Launcher.json stay as they are).
         foreach ($f in Get-ChildItem (Join-Path $top.FullName 'launcher') -File) {
-            Copy-Item $f.FullName (Join-Path $here $f.Name) -Force
-            Unblock-File (Join-Path $here $f.Name)
+            $dest = Join-Path $here $f.Name
+            # Unchanged files are left alone (a picture or icon in use cannot be replaced anyway).
+            if ((Test-Path $dest) -and (Get-FileHash $dest).Hash -eq (Get-FileHash $f.FullName).Hash) { continue }
+            try { Copy-Item $f.FullName $dest -Force -ErrorAction Stop; Unblock-File $dest }
+            catch { if ($f.Extension -in '.ps1', '.patch', '.txt') { throw } }
         }
         # The patches and kz.ps1 go to the emulator folder, where kz.ps1 and Build find them.
         $patches = Join-Path $top.FullName 'patches'

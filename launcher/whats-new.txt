@@ -1,1 +1,1 @@
-Updates now install the new build automatically.
+Updates no longer fail on files in use.
