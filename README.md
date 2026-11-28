@@ -17,7 +17,7 @@ Other NVIDIA RTX cards should run it too; results will differ.
    ```
    Then close and reopen PowerShell.
 2. Download this repo: **[kziox-lc-main.zip](https://github.com/kingzzim7-create/kziox-lc/archive/refs/heads/main.zip)** and extract it.
-3. In the extracted folder, right-click `Install-KZIOX.ps1` → **Run with PowerShell**.
+3. In the extracted folder, double-click **`Install-KZIOX.cmd`**.
    A **KZIOX LC** icon appears on the desktop and in the Start menu.
 
 ## First start

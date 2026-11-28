@@ -647,9 +647,7 @@ $ui.Play.Add_Click({
         if ($cfg.NanScrub) { $extra += "-More @{VICTORY_NAN_SCRUB='1'}" }
         $run = @"
 `$host.UI.RawUI.WindowTitle = 'KZIOX LC - game console'
-& '$kz' -Game '$(Game-Exe)' -Saves '$($cfg.SavesDir)' -Note launcher $($extra -join ' ')
-Write-Host ''
-Read-Host 'Done. Press Enter to close'
+& '$kz' -Game '$(Game-Exe)' -Saves '$($cfg.SavesDir)' -Note launcher $($extra -join ' ') *> '$(Join-Path $work 'last-session.log')'
 "@
     } else {
     $run = @"
@@ -661,7 +659,8 @@ Set-Location '$($cfg.BuildDir)'
     }
     $runFile = Join-Path $work 'run.ps1'
     Set-Content $runFile $run -Encoding UTF8
-    Start-Process powershell -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$runFile`"" -WindowStyle Minimized
+    # No console window: only the game shows. The session report goes to kziox-work\last-session.log.
+    Start-Process powershell -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', "`"$runFile`"" -WindowStyle Hidden
     Set-Status 'Starting the game...  In game: F1 settings, F3 stats.'
     $window.WindowState = 'Minimized'
 })
