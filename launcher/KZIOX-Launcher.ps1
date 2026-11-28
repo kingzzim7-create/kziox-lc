@@ -481,7 +481,7 @@ function Refresh-Status {
         $ui.BuildStatus.Text = 'Source found, not built yet: press Build'; $ui.BuildStatus.Foreground = '#FFBE3C'
     } else {
         $ui.ChipBuild.Text = 'Missing'; $ui.ChipBuild.Foreground = '#FF5260'
-        $ui.BuildStatus.Text = 'No emulator source here: pick the VIctory folder'; $ui.BuildStatus.Foreground = '#FF5260'
+        $ui.BuildStatus.Text = 'No emulator here yet: press Build to download and build it'; $ui.BuildStatus.Foreground = '#FF5260'
     }
     # last session (from kz.ps1's history, if there is one)
     $hist = Join-Path $cfg.BuildDir 'kz-history.csv'
@@ -578,9 +578,10 @@ $ui.MoveGame.Add_Click({
 $ui.OpenGame.Add_Click({ if (Test-Path $cfg.GameDir) { Start-Process explorer $cfg.GameDir } })
 
 $ui.Build.Add_Click({
-    if (-not (Test-Path (Join-Path $cfg.BuildDir 'Cargo.toml'))) { Set-Status 'No emulator source in that folder.'; return }
-    Start-Work 'build' 'cargo' @('build', '--release', '--locked', '-p', 'victory') $cfg.BuildDir
-    Set-Status 'Building (only what changed)...'
+    # Clones the source if needed, applies the KZIOX changes, gets the DLSS files, builds.
+    $ps = Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
+    Start-Work 'build' $ps @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$(Join-Path $here 'kziox-build.ps1')`"", '-BuildDir', "`"$($cfg.BuildDir)`"") $here
+    Set-Status 'Building the KZIOX build...'
 })
 $ui.PickBuild.Add_Click({
     $d = Pick-Folder 'Pick the emulator folder (VIctory-latest)' $cfg.BuildDir

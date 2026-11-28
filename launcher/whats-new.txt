@@ -1,1 +1,1 @@
-Build button now makes the full KZIOX build (downloads VIctory if missing, applies KZIOX changes, gets DLSS files).
+Build button makes the full KZIOX build.
