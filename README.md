@@ -4,6 +4,9 @@ A launcher for playing GTA VI (**your own** Xbox Series dump) on PC with
 [VIctory-NVIDIA](https://github.com/trustno1-coder/VIctory-NVIDIA) plus the KZIOX changes, built from source on your PC.
 No game files are included or provided.
 
+**Built and tuned for: NVIDIA RTX 4060 Ti 8 GB + Ryzen 7 5800X + 32 GB RAM** (16-19 fps driving, DLSS + frame generation).
+Other NVIDIA RTX cards should run it too; results will differ.
+
 ## Install
 
 1. You need **Git** and **Rust**. In PowerShell:

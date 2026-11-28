@@ -344,6 +344,7 @@ function Save-Config { $cfg | ConvertTo-Json | Set-Content $configFile -Encoding
                 <StackPanel>
                   <TextBlock Text="EMULATOR BUILD" Style="{StaticResource Caption}"/>
                   <TextBlock x:Name="BuildName" Text="KZIOX LC Build" FontSize="16" FontWeight="SemiBold"/>
+                  <TextBlock Text="Built for RTX 4060 Ti 8 GB  &#183;  DLSS + frame generation" FontSize="12" Foreground="#76B900" Margin="0,2,0,0"/>
                   <TextBlock x:Name="BuildPath" FontSize="11" Opacity="0.55" Margin="0,2,0,0"/>
                   <TextBlock x:Name="BuildStatus" FontSize="12" Margin="0,4,0,12"/>
                   <WrapPanel>

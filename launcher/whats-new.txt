@@ -1,1 +1,1 @@
-Works on any PC: own folders, kz.ps1 included.
+Shows RTX 4060 Ti build.
