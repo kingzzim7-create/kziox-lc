@@ -37,7 +37,7 @@ try {
 
     # The KZIOX play script (PLAY uses it for the tuned switches, the report and LAST SESSION).
     $kz = Join-Path $here 'kz.ps1'
-    if (Test-Path $kz) { Copy-Item $kz $BuildDir -Force }
+    if (Test-Path $kz) { Copy-Item $kz $BuildDir -Force }; $set = Join-Path $here "victory-settings.txt"; if ((Test-Path $set) -and -not (Test-Path (Join-Path $BuildDir "victory-settings.txt"))) { Copy-Item $set $BuildDir }
 
     $sl = Join-Path $BuildDir 'nvidia-sdk\Streamline\bin\x64\sl.interposer.dll'
     if (-not (Test-Path $sl)) {

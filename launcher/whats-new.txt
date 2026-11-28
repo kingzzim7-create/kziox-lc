@@ -1,1 +1,1 @@
-Double-click installer, no PowerShell window while playing.
+Official 11-28 build: lit shops and interiors, no pink plants, sky reflections back, loading-crash fix, light floor. New base v2026.11.28.01. First start rebuilds (10-15 min) and shaders compile on first play.
