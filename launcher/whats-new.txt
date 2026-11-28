@@ -1,1 +1,1 @@
-Home screen shows Built for RTX 4060 Ti.
+First start builds the KZIOX build automatically.

@@ -732,7 +732,12 @@ Set-Background
 Show-Page 'PageHome'
 Refresh-Status
 $window.Add_ContentRendered({
-    if ($AutoBuild) { Start-Build; Set-Status 'Updated. Installing the new build...' } else { Check-Update }
+    if ($AutoBuild) { Start-Build; Set-Status 'Updated. Installing the new build...' }
+    elseif (-not (Test-Path (Build-Exe))) {
+        # First start: no emulator yet, so make the KZIOX build straight away.
+        Start-Build; Set-Status 'First start: downloading and building the KZIOX build (10-30 min)...'
+    }
+    else { Check-Update }
 })
 $window.Add_Activated({ if (-not $script:busy) { Refresh-Status } })
 [void]$window.ShowDialog()
