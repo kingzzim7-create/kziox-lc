@@ -15,9 +15,9 @@ New-Item -ItemType Directory -Force $work | Out-Null
 
 # ---------------- settings ----------------
 $defaults = [ordered]@{
-    GameDir    = 'D:\KZIOX\Game'
-    BuildDir   = 'C:\Users\user\Downloads\VIctory-latest'
-    SavesDir   = 'D:\victory-data\data'
+    GameDir    = Join-Path $HOME 'KZIOX LC\Game'
+    BuildDir   = Join-Path $HOME 'KZIOX LC\Build'
+    SavesDir   = Join-Path $HOME 'KZIOX LC\Saves'
     Background = ''
     FrameGen   = $true
     Dlss       = 'quality'

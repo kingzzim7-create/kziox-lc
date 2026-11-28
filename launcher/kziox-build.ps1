@@ -35,6 +35,10 @@ try {
         Run-Git -C $BuildDir apply --whitespace=nowarn $patch
     }
 
+    # The KZIOX play script (PLAY uses it for the tuned switches, the report and LAST SESSION).
+    $kz = Join-Path $here 'kz.ps1'
+    if (Test-Path $kz) { Copy-Item $kz $BuildDir -Force }
+
     $sl = Join-Path $BuildDir 'nvidia-sdk\Streamline\bin\x64\sl.interposer.dll'
     if (-not (Test-Path $sl)) {
         Say 'Getting the NVIDIA DLSS files (about 70 MB, from NVIDIA)...'

@@ -1,1 +1,1 @@
-Updates no longer fail on files in use.
+Works on any PC: own folders, kz.ps1 included.
