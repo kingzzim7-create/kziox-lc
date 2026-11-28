@@ -629,12 +629,27 @@ $ui.Play.Add_Click({
     $flags = @()
     if ($cfg.SeriesS) { $flags += '-SeriesS' }
     if ($cfg.FrameGen) { $flags += '-FrameGen' }
+    $kz = Join-Path $cfg.BuildDir 'kz.ps1'
+    if (Test-Path $kz) {
+        # The KZIOX way: kz.ps1 builds what changed, plays with the tuned switches, prints the report
+        # and adds the run to kz-history.csv (which LAST SESSION shows).
+        $extra = @()
+        if (-not $cfg.FrameGen) { $extra += '-NoFG' }
+        if ($cfg.NanScrub) { $extra += "-More @{VICTORY_NAN_SCRUB='1'}" }
+        $run = @"
+`$host.UI.RawUI.WindowTitle = 'KZIOX LC - game console'
+& '$kz' -Game '$(Game-Exe)' -Saves '$($cfg.SavesDir)' -Note launcher $($extra -join ' ')
+Write-Host ''
+Read-Host 'Done. Press Enter to close'
+"@
+    } else {
     $run = @"
 `$host.UI.RawUI.WindowTitle = 'KZIOX LC - game console (closes with the game)'
 `$env:VICTORY_DATA_DIR = '$($cfg.SavesDir)'
 Set-Location '$($cfg.BuildDir)'
 & '$($cfg.BuildDir)\scripts\play-foxhound.ps1' -Exe '$(Game-Exe)' -Dlss $($cfg.Dlss) $($flags -join ' ') -More @{$($more -join '; ')}
 "@
+    }
     $runFile = Join-Path $work 'run.ps1'
     Set-Content $runFile $run -Encoding UTF8
     Start-Process powershell -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$runFile`"" -WindowStyle Minimized
@@ -705,4 +720,5 @@ Set-Background
 Show-Page 'PageHome'
 Refresh-Status
 $window.Add_ContentRendered({ Check-Update })
+$window.Add_Activated({ if (-not $script:busy) { Refresh-Status } })
 [void]$window.ShowDialog()

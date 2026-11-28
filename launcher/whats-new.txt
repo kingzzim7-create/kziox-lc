@@ -1,1 +1,1 @@
-Build result shows correctly.
+PLAY uses the KZIOX tuned setup with report and LAST SESSION.

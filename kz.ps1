@@ -21,13 +21,15 @@ param(
     [switch]$NoFG,
     [string]$Note = '',
     [switch]$History,
-    [switch]$Update
+    [switch]$Update,
+    [string]$Game = 'D:\anybox\testgame\game_scarlett_master.exe',
+    [string]$Saves = 'D:\victory-data\data'
 )
 $ErrorActionPreference = 'Continue'
 $repo = $PSScriptRoot
 Set-Location $repo
-$game = 'D:\anybox\testgame\game_scarlett_master.exe'
-$env:VICTORY_DATA_DIR = 'D:\victory-data\data'      # your saves
+$game = $Game
+$env:VICTORY_DATA_DIR = $Saves      # your saves
 $historyFile = Join-Path $repo 'kz-history.csv'
 
 function Show-History([int]$n = 8) {
