@@ -1,1 +1,1 @@
-Shows RTX 4060 Ti build.
+Home screen shows Built for RTX 4060 Ti.

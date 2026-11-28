@@ -275,6 +275,7 @@ function Save-Config { $cfg | ConvertTo-Json | Set-Content $configFile -Encoding
                   <StackPanel>
                     <TextBlock Text="BUILD" Style="{StaticResource Caption}"/>
                     <TextBlock x:Name="ChipBuild" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="Built for RTX 4060 Ti 8 GB" FontSize="11" FontWeight="SemiBold" Foreground="#76B900" Margin="0,3,0,0"/>
                   </StackPanel>
                 </Border>
                 <Border Style="{StaticResource Card}" Margin="0,0,12,0" Width="180">
