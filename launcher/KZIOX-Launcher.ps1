@@ -2,6 +2,8 @@
 # VIctory-NVIDIA emulator. Keeps the game files in one place, merges updates into them, builds the
 # emulator from source, and plays. Settings: KZIOX-Launcher.json next to this file.
 # Start it with KZIOX-Launcher.cmd.
+# -AutoBuild: build right after starting (the launcher passes it to itself after an update).
+param([switch]$AutoBuild)
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms
 # Started without a console window: any error is shown in a box instead of being lost.
 trap { [System.Windows.MessageBox]::Show("KZIOX LC could not start:`n`n$_", 'KZIOX LC', 'OK', 'Error') | Out-Null; exit 1 }
@@ -582,12 +584,13 @@ $ui.MoveGame.Add_Click({
 })
 $ui.OpenGame.Add_Click({ if (Test-Path $cfg.GameDir) { Start-Process explorer $cfg.GameDir } })
 
-$ui.Build.Add_Click({
+function Start-Build {
     # Clones the source if needed, applies the KZIOX changes, gets the DLSS files, builds.
     $ps = Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
     Start-Work 'build' $ps @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$(Join-Path $here 'kziox-build.ps1')`"", '-BuildDir', "`"$($cfg.BuildDir)`"") $here
     Set-Status 'Building the KZIOX build...'
-})
+}
+$ui.Build.Add_Click({ Start-Build })
 $ui.PickBuild.Add_Click({
     $d = Pick-Folder 'Pick the emulator folder (VIctory-latest)' $cfg.BuildDir
     if ($d) { $cfg.BuildDir = $d; Save-Config; Refresh-Status }
@@ -707,7 +710,7 @@ $ui.UpdateBtn.Add_Click({
         if ((Test-Path $kz) -and (Test-Path $cfg.BuildDir)) { Copy-Item $kz $cfg.BuildDir -Force; Unblock-File (Join-Path $cfg.BuildDir 'kz.ps1') }
         # Start the new launcher and close this one.
         $ps = Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
-        Start-Process $ps -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-STA', '-WindowStyle', 'Hidden', '-File', "`"$(Join-Path $here 'KZIOX-Launcher.ps1')`""
+        Start-Process $ps -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-STA', '-WindowStyle', 'Hidden', '-File', "`"$(Join-Path $here 'KZIOX-Launcher.ps1')`"", '-AutoBuild'
         $window.Close()
     } catch {
         $ui.Progress.Visibility = 'Collapsed'
@@ -719,6 +722,8 @@ $ui.UpdateBtn.Add_Click({
 Set-Background
 Show-Page 'PageHome'
 Refresh-Status
-$window.Add_ContentRendered({ Check-Update })
+$window.Add_ContentRendered({
+    if ($AutoBuild) { Start-Build; Set-Status 'Updated. Installing the new build...' } else { Check-Update }
+})
 $window.Add_Activated({ if (-not $script:busy) { Refresh-Status } })
 [void]$window.ShowDialog()

@@ -1,1 +1,1 @@
-PLAY uses the KZIOX tuned setup with report and LAST SESSION.
+Updates now install the new build automatically.
