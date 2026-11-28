@@ -1,1 +1,1 @@
-Build button makes the full KZIOX build.
+Build card shows KZIOX LC Build.

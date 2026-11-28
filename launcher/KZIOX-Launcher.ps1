@@ -341,7 +341,8 @@ function Save-Config { $cfg | ConvertTo-Json | Set-Content $configFile -Encoding
               <Border Style="{StaticResource Card}">
                 <StackPanel>
                   <TextBlock Text="EMULATOR BUILD" Style="{StaticResource Caption}"/>
-                  <TextBlock x:Name="BuildPath" FontSize="14"/>
+                  <TextBlock x:Name="BuildName" Text="KZIOX LC Build" FontSize="16" FontWeight="SemiBold"/>
+                  <TextBlock x:Name="BuildPath" FontSize="11" Opacity="0.55" Margin="0,2,0,0"/>
                   <TextBlock x:Name="BuildStatus" FontSize="12" Margin="0,4,0,12"/>
                   <WrapPanel>
                     <Button x:Name="Build" Style="{StaticResource Flat}" Content="Build"/>
@@ -470,6 +471,8 @@ function Refresh-Status {
     }
     # build
     $ui.BuildPath.Text = $cfg.BuildDir
+    $base = ''; try { $base = (Get-Content (Join-Path $here 'kziox-base.txt') -TotalCount 1).Trim() } catch { }
+    $ui.BuildName.Text = if ($base) { "KZIOX LC Build  ($base)" } else { 'KZIOX LC Build' }
     if (Test-Path (Build-Exe)) {
         $when = (Get-Item (Build-Exe)).LastWriteTime
         $commit = ''
