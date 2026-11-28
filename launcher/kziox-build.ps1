@@ -11,28 +11,28 @@ param([Parameter(Mandatory)][string]$BuildDir)
 $ErrorActionPreference = 'Continue'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 function Say([string]$t) { [Console]::Error.WriteLine($t) }
-function Git { & git @args 2>&1 | ForEach-Object { Say "$_" }; if ($LASTEXITCODE) { throw "git $($args -join ' ') failed" } }
+function Run-Git { & git.exe @args 2>&1 | ForEach-Object { Say "$_" }; if ($LASTEXITCODE) { throw "git $($args -join ' ') failed" } }
 
 try {
     $patch = Join-Path $here 'kziox-build.patch'
     $base = (Get-Content (Join-Path $here 'kziox-base.txt') -TotalCount 1).Trim()
-    if (-not (Get-Command git -ErrorAction SilentlyContinue)) { throw 'Git is not installed (winget install Git.Git)' }
+    if (-not (Get-Command git.exe -ErrorAction SilentlyContinue)) { throw 'Git is not installed (winget install Git.Git)' }
     if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) { throw 'Rust is not installed (winget install Rustlang.Rustup)' }
 
     if (-not (Test-Path (Join-Path $BuildDir 'Cargo.toml'))) {
         Say 'Downloading the VIctory-NVIDIA source...'
-        Git clone https://github.com/trustno1-coder/VIctory-NVIDIA.git $BuildDir
+        Run-Git clone https://github.com/trustno1-coder/VIctory-NVIDIA.git $BuildDir
     }
-    & git -C $BuildDir cat-file -e "$base^{commit}" 2>$null
+    & git.exe -C $BuildDir cat-file -e "$base^{commit}" 2>$null
     if ($LASTEXITCODE) { Say 'Fetching the base version...'; Git -C $BuildDir fetch origin }
 
-    & git -C $BuildDir apply --reverse --check $patch 2>$null
-    if ($LASTEXITCODE -eq 0 -and (git -C $BuildDir rev-parse HEAD) -like "$base*") {
+    & git.exe -C $BuildDir apply --reverse --check $patch 2>$null
+    if ($LASTEXITCODE -eq 0 -and (git.exe -C $BuildDir rev-parse HEAD) -like "$base*") {
         Say 'KZIOX changes already in place.'
     } else {
         Say "Setting the source to $base + KZIOX changes..."
-        Git -C $BuildDir checkout -f $base
-        Git -C $BuildDir apply --whitespace=nowarn $patch
+        Run-Git -C $BuildDir checkout -f $base
+        Run-Git -C $BuildDir apply --whitespace=nowarn $patch
     }
 
     $sl = Join-Path $BuildDir 'nvidia-sdk\Streamline\bin\x64\sl.interposer.dll'
