@@ -538,6 +538,8 @@ function Start-Work([string]$what, [string]$file, [string[]]$arguments, [string]
     Remove-Item $log, $err -ErrorAction SilentlyContinue
     $p = Start-Process -FilePath $file -ArgumentList $arguments -WorkingDirectory $dir -WindowStyle Hidden -PassThru `
         -RedirectStandardOutput $log -RedirectStandardError $err
+    # Taking the handle now keeps ExitCode readable after the process ends (else it reads as empty).
+    $null = $p.Handle
     # cargo writes its progress to the error stream
     $script:job = @{ Process = $p; What = $what; Log = $(if ($what -eq 'build') { $err } else { $log }) }
     $script:busy = $true

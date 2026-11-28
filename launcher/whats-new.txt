@@ -1,1 +1,1 @@
-Fix Build button.
+Build result shows correctly.
